@@ -1,6 +1,6 @@
 # Chrome Web Store Listing — DropTrends
 
-> Last Updated: 2026-10-14
+> Last Updated: 2026-12-14
 
 ---
 
@@ -142,6 +142,15 @@ English
 ---
 
 ## 7. Version History
+
+### Version 1.2.0 (2026-12-14)
+- feat: switch core schedule to Drupal 12 active and mark Drupal 10 EOL
+- Updated package script
+- Removed screenshots
+- docs: restore drupaldroptrends.com URLs and clean DropScore naming
+- docs: add release process documentation and workflow guide
+- feat(release): add automated release script supporting major, minor, and patch bumps with git tagging
+- chore: generalize extension description from Drupal 11 to Drupal compatibility
 
 ### Version 1.1.0 (2026-10-14)
 - Redesigned visual identity: official Drupal drop geometry with score spectrum bars and updated icons.
