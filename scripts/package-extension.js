@@ -52,18 +52,25 @@ function packageBrowser(browserName, manifestSource, zipName) {
 }
 
 try {
+  const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
+  const version = pkg.version || '1.0.0';
+
   // 1. Chrome / Chromium (Chrome Web Store, Edge)
   packageBrowser('chrome', null, 'droptrends-chrome.zip');
 
-  // Alias default droptrends-extension.zip to Chrome package
+  // Alias default droptrends-extension.zip and versioned zip to Chrome package
   fs.copyFileSync(path.join(rootDir, 'droptrends-chrome.zip'), path.join(rootDir, 'droptrends-extension.zip'));
+  fs.copyFileSync(path.join(rootDir, 'droptrends-chrome.zip'), path.join(rootDir, `droptrends-chrome-${version}.zip`));
+  fs.copyFileSync(path.join(distDir, 'droptrends-chrome.zip'), path.join(distDir, `droptrends-chrome-${version}.zip`));
 
   // 2. Firefox (Mozilla Add-ons / AMO)
   packageBrowser('firefox', 'manifest.firefox.json', 'droptrends-firefox.zip');
+  fs.copyFileSync(path.join(rootDir, 'droptrends-firefox.zip'), path.join(rootDir, `droptrends-firefox-${version}.zip`));
+  fs.copyFileSync(path.join(distDir, 'droptrends-firefox.zip'), path.join(distDir, `droptrends-firefox-${version}.zip`));
 
   console.log('\nAll browser packages created successfully:');
-  console.log('  • Chrome / Chromium: droptrends-chrome.zip (and droptrends-extension.zip)');
-  console.log('  • Firefox (AMO):     droptrends-firefox.zip');
+  console.log(`  • Chrome / Chromium: droptrends-chrome.zip (and droptrends-chrome-${version}.zip)`);
+  console.log(`  • Firefox (AMO):     droptrends-firefox.zip (and droptrends-firefox-${version}.zip)`);
 } catch (err) {
   console.error('Failed to package extensions:', err);
   process.exit(1);
