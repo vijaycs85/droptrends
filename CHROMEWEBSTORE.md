@@ -16,18 +16,18 @@ Instant DropScore health ratings (0-100), Drupal compatibility checks, and secur
 
 ### Detailed Description [REQUIRED]
 <!-- Max 16,000 characters. Formatted for Chrome Web Store plain text display. -->
-Evaluate Drupal modules with confidence. DropTrends brings objective, real-time health ratings—the DropScore (0–100)—directly onto Drupal.org project pages.
+Evaluate Drupal modules with confidence. DropTrends brings objective, real-time health ratings (the DropScore, 0–100) directly onto Drupal.org project pages.
 
-Stop guessing whether a contributed module is maintained, secure, or ready for Drupal. DropTrends automatically evaluates every module across five objective pillars:
+Stop guessing whether a contributed module is maintained, secure, or ready for the latest Drupal core version. DropTrends automatically evaluates every module across five objective pillars:
 
 • Security & Trust (25 pts): View Drupal Security Advisory coverage (shield verification) and maintainer track records at a glance.
 • Maintenance & Velocity (25 pts): Track release recency, commit momentum, maintenance status tags, and issue queue activity so you avoid abandoned projects.
-• Modernity & Compatibility (20 pts): Instantly identify Drupal 12 readiness, Drupal 11 LTS support, Drupal 10 EOL (out of updates) alerts, recipe compatibility, and modern PHP 8.5+ support.
+• Modernity & Compatibility (20 pts): Instantly identify Drupal 12 readiness, Drupal 11 LTS support, Drupal 10 EOL (out of updates) alerts, recipe compatibility, and modern PHP 8.3+/8.5+ support.
 • Code Quality & CI (15 pts): See automated GitLab CI test pipeline status and test suite passing signals directly under each release.
 • Adoption & Community (15 pts): Evaluate real-world adoption through active site installs, contributor breadth, and supporting organizations.
 
 KEY FEATURES
-• Instant DropScore Pill: Displays the overall score (0–100) and sentiment status (Exceptional, Strong, Moderate, Needs Review, Emerging) directly beside the project title.
+• Instant DropScore Pill: Displays the overall score (0 to 100) and sentiment status (Exceptional, Healthy, Stable, Maturing, Needs Attention, Emerging) directly beside the project title.
 • Multi-Release Selector: Easily toggle between releases (e.g., 6.3.x vs 6.2.x, or stable vs next-gen beta) to see compatibility, Composer commands, and health metrics for each branch.
 • Slide-Out Detail Drawer: Click any pill to view full pillar point breakdowns, automated risk warnings, and architect recommendations.
 • One-Click Composer Command: Copy the exact composer require command for any selected release with a single click.
@@ -48,6 +48,7 @@ SUPPORT & OPEN SOURCE
 DropTrends is free, open source, and built for the Drupal community.
 GitHub: https://github.com/vijaycs85/droptrends
 Issue Tracker: https://github.com/vijaycs85/droptrends/issues
+Drupal.org: https://www.drupal.org/project/droptrends
 
 ### Category [REQUIRED]
 Developer Tools
