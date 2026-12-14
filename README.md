@@ -46,7 +46,7 @@ DropScore grades modules across 5 objective pillars:
 | :--- | :--- | :--- |
 | **🛡️ Security & Trust** | **25 pts** | Security advisory coverage (shield icon), critical advisory history, maintainer trust |
 | **⚡ Maintenance & Velocity** | **25 pts** | Last release date, commit recency, maintenance status, issue queue velocity |
-| **🚀 Modernity & Compatibility** | **20 pts** | Drupal 10 & 11 core support, modern PHP 8.2+ compatibility, Recipe readiness |
+| **🚀 Modernity & Compatibility** | **20 pts** | Drupal 12 & 11 (LTS) core support, Drupal 10 EOL alerts, modern PHP 8.3+/8.5+ compatibility |
 | **🧪 Code Quality & CI** | **15 pts** | GitLab CI test pass rate, automated test presence (Unit/Kernel/Functional), PHPStan score |
 | **📈 Adoption & Community** | **15 pts** | Reported active installations (Drupal.org), Packagist download velocity, contributor count |
 

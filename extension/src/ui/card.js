@@ -69,9 +69,10 @@ class DropTrendsUI {
 
     const renderPillContent = (evalData) => {
       const isCovered = evalData.pillars.security.breakdown.coverage > 0;
-      const isD12 = (evalData.pillars.modernity.breakdown.drupal12 || 0) > 0;
-      const isD11 = (evalData.pillars.modernity.breakdown.drupal11 || 0) > 0;
-      const isD10 = (evalData.pillars.modernity.breakdown.drupal10 || 0) > 0;
+      const modBreakdown = evalData.pillars.modernity.breakdown;
+      const isD12 = Boolean(modBreakdown.supportsDrupal12) || (modBreakdown.drupal12 || 0) > 0;
+      const isD11 = Boolean(modBreakdown.supportsDrupal11) || (modBreakdown.drupal11 || 0) > 0;
+      const isD10 = Boolean(modBreakdown.supportsDrupal10) || (modBreakdown.drupal10 || 0) > 0;
 
       const shieldIcon = isCovered
         ? icons.shieldCheck({ size: 13, color: '#047857' })
@@ -102,7 +103,7 @@ class DropTrendsUI {
             : (isD11
               ? `<span class="dt-chip dt-chip-d11">${d11Icon}<span>D11</span></span>`
               : (isD10
-                ? `<span class="dt-chip dt-chip-d10-eol" title="Drupal 10 reaches End-of-Life in November 2026">${icons.clock({ size: 11, color: '#b45309' })}<span>D10 (EOL Nov)</span></span>`
+                ? `<span class="dt-chip dt-chip-d10-eol" title="Drupal 10 is out of updates (End-of-Life November 2026)">${icons.alertCircle({ size: 11, color: '#dc2626' })}<span>D10 (EOL)</span></span>`
                 : '<span class="dt-chip dt-chip-legacy"><span>Legacy</span></span>'
               )
             )
@@ -346,33 +347,65 @@ class DropTrendsUI {
                   (() => {
                     const modItems = [];
                     const b = evalData.pillars.modernity.breakdown;
-                    if (b.drupal12 > 0) {
-                      modItems.push({
-                        text: `Drupal 12: ${b.drupal12}/12`,
-                        tooltip: 'Drupal 12: 12/12 pts (Forward-compatible with upcoming Drupal 12 core)'
-                      });
-                    }
-                    if (b.drupal11 > 0) {
-                      const maxD11 = b.drupal10 > 0 ? 12 : (b.corePoints || 18);
-                      modItems.push({
-                        text: `Drupal 11: ${b.drupal11}/${maxD11}`,
-                        tooltip: `Drupal 11: ${b.drupal11}/${maxD11} pts (Compatible with current Drupal 11 core)`
-                      });
-                    } else if (!b.drupal12) {
-                      modItems.push({
-                        text: 'Drupal 11: 0/12',
-                        tooltip: 'Drupal 11: 0/12 pts (Lacks Drupal 11 core compatibility)'
-                      });
-                    }
-                    if (b.drupal10 > 0) {
-                      modItems.push({
-                        text: `Drupal 10 (EOL Nov '26): ${b.drupal10}/6`,
-                        tooltip: 'Drupal 10: 6/6 pts (Compatible with Drupal 10; reaches End of Life in November 2026)'
-                      });
+                    if (b.isD12Active) {
+                      const maxD12 = b.supportsDrupal11 ? 12 : (b.corePoints || 18);
+                      if (b.drupal12 > 0) {
+                        modItems.push({
+                          text: `Drupal 12: ${b.drupal12}/${maxD12}`,
+                          tooltip: `Drupal 12: ${b.drupal12}/${maxD12} pts (Compatible with current Drupal 12 core)`
+                        });
+                      } else {
+                        modItems.push({
+                          text: 'Drupal 12: 0/12',
+                          tooltip: 'Drupal 12: 0/12 pts (Lacks Drupal 12 core compatibility)'
+                        });
+                      }
+                      if (b.drupal11 > 0) {
+                        modItems.push({
+                          text: `Drupal 11 (LTS): ${b.drupal11}/6`,
+                          tooltip: `Drupal 11: ${b.drupal11}/6 pts (Compatible with Drupal 11 LTS)`
+                        });
+                      } else if (!b.drupal12) {
+                        modItems.push({
+                          text: 'Drupal 11 (LTS): 0/6',
+                          tooltip: 'Drupal 11: 0/6 pts (Lacks Drupal 11 LTS compatibility)'
+                        });
+                      }
+                      if (b.supportsDrupal10 && !b.drupal12 && !b.drupal11) {
+                        modItems.push({
+                          text: 'Drupal 10 (EOL): 0/0',
+                          tooltip: 'Drupal 10 is out of updates (End-of-Life November 2026)'
+                        });
+                      }
+                    } else {
+                      if (b.drupal12 > 0) {
+                        modItems.push({
+                          text: `Drupal 12: ${b.drupal12}/12`,
+                          tooltip: 'Drupal 12: 12/12 pts (Forward-compatible with upcoming Drupal 12 core)'
+                        });
+                      }
+                      if (b.drupal11 > 0) {
+                        const maxD11 = b.drupal10 > 0 ? 12 : (b.corePoints || 18);
+                        modItems.push({
+                          text: `Drupal 11: ${b.drupal11}/${maxD11}`,
+                          tooltip: `Drupal 11: ${b.drupal11}/${maxD11} pts (Compatible with current Drupal 11 core)`
+                        });
+                      } else if (!b.drupal12) {
+                        modItems.push({
+                          text: 'Drupal 11: 0/12',
+                          tooltip: 'Drupal 11: 0/12 pts (Lacks Drupal 11 core compatibility)'
+                        });
+                      }
+                      if (b.drupal10 > 0) {
+                        modItems.push({
+                          text: `Drupal 10 (EOL Nov '26): ${b.drupal10}/6`,
+                          tooltip: 'Drupal 10: 6/6 pts (Compatible with Drupal 10; reaches End of Life in November 2026)'
+                        });
+                      }
                     }
                     modItems.push({
-                      text: `${b.phpLabel || 'PHP 8.3+'}: ${b.modernPhp}/2`,
-                      tooltip: `${b.phpLabel || 'PHP 8.3+'}: ${b.modernPhp}/2 pts (Minimum tested PHP runtime)`
+                      text: `${b.phpLabel || 'PHP 8.5+'}: ${b.modernPhp}/2`,
+                      tooltip: `${b.phpLabel || 'PHP 8.5+'}: ${b.modernPhp}/2 pts (Minimum tested PHP runtime)`
                     });
                     return modItems;
                   })()
@@ -699,9 +732,9 @@ class DropTrendsUI {
           compatSpan.style.cssText = 'background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:1px 5px;border-radius:4px;font-weight:600;';
           compatSpan.textContent = 'D11';
         } else {
-          compatSpan.style.cssText = 'background:#fffbeb;color:#b45309;border:1px solid #fde68a;padding:1px 5px;border-radius:4px;font-weight:600;';
-          compatSpan.textContent = 'D10 (EOL Nov)';
-          compatSpan.title = 'Drupal 10 reaches End-of-Life in November 2026';
+          compatSpan.style.cssText = 'background:#fef2f2;color:#dc2626;border:1px solid #fecaca;padding:1px 5px;border-radius:4px;font-weight:600;';
+          compatSpan.textContent = 'D10 (EOL)';
+          compatSpan.title = 'Drupal 10 is out of updates (End-of-Life November 2026)';
         }
         host.appendChild(compatSpan);
       }
@@ -844,26 +877,36 @@ class DropTrendsUI {
     if (modBreakdown.drupal12 > 0) {
       insights.push({
         severity: 'passed',
-        title: 'Drupal 12 Forward-Compatible',
-        subtitle: 'Tested for next-gen core',
-        description: 'Module is already verified to run on upcoming Drupal 12 core releases, future-proofing your Drupal installation.',
+        title: 'Drupal 12 & PHP 8.5+ Ready',
+        subtitle: 'Current core compatibility',
+        description: 'Fully compatible with Drupal 12 core releases and PHP 8.5+ modern language runtime.',
         action: null
       });
     } else if (modBreakdown.drupal11 > 0) {
-      insights.push({
-        severity: 'passed',
-        title: 'Drupal 11 & PHP 8.3 Ready',
-        subtitle: 'Modern core compatibility',
-        description: 'Fully compatible with current Drupal 11 release and requires PHP 8.3+ modern language runtime.',
-        action: null
-      });
-    } else if (modBreakdown.drupal10 > 0) {
+      if (modBreakdown.isD12Active) {
+        insights.push({
+          severity: 'warning',
+          title: 'Drupal 11 (LTS) Ready (No D12 Yet)',
+          subtitle: `${modBreakdown.corePoints}/18 core pts`,
+          description: 'Compatible with Drupal 11 LTS, but lacks Drupal 12 core compatibility.',
+          action: 'Update core_version_requirement in .info.yml to include ^12 and test against Drupal 12.'
+        });
+      } else {
+        insights.push({
+          severity: 'passed',
+          title: 'Drupal 11 & PHP 8.3 Ready',
+          subtitle: 'Modern core compatibility',
+          description: 'Fully compatible with current Drupal 11 release and requires PHP 8.3+ modern language runtime.',
+          action: null
+        });
+      }
+    } else if (modBreakdown.supportsDrupal10 || modBreakdown.drupal10 > 0) {
       insights.push({
         severity: 'warning',
-        title: 'Drupal 10 EOL Approaching (November 2026)',
+        title: 'Drupal 10 EOL (Out of Updates)',
         subtitle: 'D10 only release',
-        description: 'Drupal 10 will reach official End-of-Life in November 2026. Upgrading or adopting a Drupal 11 compatible release ensures continued community support.',
-        action: 'Update info.yml and composer dependencies to support core_version_requirement: ^10 || ^11.'
+        description: 'Drupal 10 reached End-of-Life in November 2026 and is out of updates. Upgrade to a Drupal 11 or 12 compatible release to restore support.',
+        action: 'Update info.yml and composer dependencies to support core_version_requirement: ^11 || ^12.'
       });
     }
 
@@ -1081,7 +1124,7 @@ class DropTrendsUI {
       .dt-chip-d12 { color: #6d28d9; }
       .dt-chip-d11 { color: #1d4ed8; }
       .dt-chip-d10 { color: #475569; }
-      .dt-chip-d10-eol { color: #b45309; font-weight: 700; }
+      .dt-chip-d10-eol { color: #dc2626; font-weight: 700; }
       .dt-chip-legacy { color: #94a3b8; }
       .dt-ver-text {
         font-size: 11px;

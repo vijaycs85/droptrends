@@ -8,7 +8,7 @@ Historically, evaluating Drupal modules requires manually scanning fragmented pa
 - Security advisory shield coverage
 - Maintenance & development status text in the sidebar
 - Date of the last stable release and development commit
-- Drupal 10/11 version constraints in release notes
+- Drupal 10 (EOL) / 11 / 12 version constraints in release notes
 - Issue queue activity (open bugs, RTBC count, first response times)
 - GitLab CI test pipelines
 - Active install statistics

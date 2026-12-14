@@ -6,14 +6,15 @@
  */
 
 const DEFAULT_DRUPAL_CORE_SCHEDULE = {
-  activeMajor: 11,
-  upcomingMajor: 12,
-  leavingSupportMajor: 10,
-  leavingSupportDate: 'November 2026',
+  activeMajor: 12,
+  upcomingMajor: 13,
+  leavingSupportMajor: 11,
+  leavingSupportDate: null,
   versions: {
-    12: { major: 12, label: 'Drupal 12', minPhp: '8.5+', status: 'upcoming' },
-    11: { major: 11, label: 'Drupal 11', minPhp: '8.3+', status: 'active' },
-    10: { major: 10, label: 'Drupal 10', minPhp: '8.1+', status: 'leaving_support', eolDate: 'November 2026' }
+    13: { major: 13, label: 'Drupal 13', minPhp: '8.5+', status: 'upcoming' },
+    12: { major: 12, label: 'Drupal 12', minPhp: '8.5+', status: 'active' },
+    11: { major: 11, label: 'Drupal 11', minPhp: '8.3+', status: 'lts' },
+    10: { major: 10, label: 'Drupal 10', minPhp: '8.1+', status: 'eol', eolDate: 'November 2026' }
   }
 };
 
@@ -258,7 +259,7 @@ class DropScoreEngine {
         } else {
           activeCorePoints = 18;
           ltsCorePoints = 0;
-          summaryText = `Drupal 12 Only (Next-Gen Core): 18/18 · PHP 8.5+: ${phpPoints}/2`;
+          summaryText = `Drupal 12 Only (Modern Core): 18/18 · PHP 8.5+: ${phpPoints}/2`;
         }
       } else if (hasD11) {
         // D11 only (lacks D12): gets LTS core points (6 pts)
@@ -309,8 +310,12 @@ class DropScoreEngine {
 
     const modernityBreakdown = {
       drupal12: hasD12 ? (isD12Active ? activeCorePoints : 12) : 0,
-      drupal11: hasD11 ? (isD12Active ? ltsCorePoints : activeCorePoints) : (hasD12 ? 18 : 0),
+      drupal11: hasD11 ? (isD12Active ? ltsCorePoints : activeCorePoints) : ((!isD12Active && hasD12) ? 18 : 0),
       drupal10: hasD10 ? (isD12Active ? 0 : ltsCorePoints) : 0,
+      supportsDrupal12: hasD12,
+      supportsDrupal11: hasD11,
+      supportsDrupal10: hasD10,
+      isD12Active,
       modernPhp: phpPoints,
       phpLabel: targetPhpLabel,
       supportsPhp85: hasPhp85,
@@ -446,7 +451,9 @@ class DropScoreEngine {
         type: 'positive',
         icon: 'rocket',
         text: 'Drupal 12 Ready',
-        description: 'Forward-compatible with upcoming Drupal 12 core.'
+        description: isD12Active
+          ? 'Compatible with Drupal 12 core.'
+          : 'Forward-compatible with upcoming Drupal 12 core.'
       });
     }
 
@@ -455,21 +462,32 @@ class DropScoreEngine {
         type: 'positive',
         icon: 'rocket',
         text: 'Drupal 11 Ready',
-        description: 'Compatible with Drupal 11 core.'
+        description: isD12Active
+          ? 'Compatible with Drupal 11 LTS core.'
+          : 'Compatible with Drupal 11 core.'
       });
-    } else if (hasD10) {
-      flags.push({
-        type: 'warning',
-        icon: 'clock',
-        text: 'D10 Only (EOL Nov 2026)',
-        description: 'Compatible with Drupal 10 only. Drupal 10 reaches End-of-Life in November 2026; upgrade to Drupal 11+ is urgently needed before support terminates.'
-      });
-    } else {
+    } else if (!hasD12 && hasD10) {
+      if (isD12Active) {
+        flags.push({
+          type: 'critical',
+          icon: 'alertCircle',
+          text: 'D10 Only (EOL)',
+          description: 'Compatible with Drupal 10 only. Drupal 10 is out of updates (End-of-Life November 2026); upgrade to Drupal 11 or 12 is required.'
+        });
+      } else {
+        flags.push({
+          type: 'warning',
+          icon: 'clock',
+          text: 'D10 Only (EOL Nov 2026)',
+          description: 'Compatible with Drupal 10 only. Drupal 10 reaches End-of-Life in November 2026; upgrade to Drupal 11+ is urgently needed before support terminates.'
+        });
+      }
+    } else if (!hasD12) {
       flags.push({
         type: 'critical',
         icon: 'alertCircle',
         text: 'Legacy Only',
-        description: 'No modern Drupal 10, 11, or 12 compatibility found.'
+        description: 'No modern Drupal 11 or 12 compatibility found.'
       });
     }
 
@@ -616,13 +634,20 @@ class DropScoreEngine {
         if (!hasD12) {
           recommendations.push({
             topic: 'Drupal 12',
-            action: 'Missing Drupal 12 support. Update core_version_requirement to include ^12 in .info.yml and test against D12 core (+18 pts).'
+            action: `Missing Drupal 12 support. Update core_version_requirement to include ^12 in .info.yml and test against D12 core (+${hasD11 ? 12 : 18} pts).`
           });
           if (!hasD11) {
-            recommendations.push({
-              topic: 'Drupal 11',
-              action: 'Missing Drupal 11 LTS support. Run Upgrade Status or drupal-check to resolve deprecated APIs (+6 pts).'
-            });
+            if (hasD10) {
+              recommendations.push({
+                topic: 'Drupal 10 EOL',
+                action: 'Drupal 10 is out of updates (End-of-Life November 2026). This module lacks Drupal 11 or 12 compatibility. Update core_version_requirement to ^11 || ^12 to prevent site upgrade blockers.'
+              });
+            } else {
+              recommendations.push({
+                topic: 'Drupal 11',
+                action: 'Missing Drupal 11 LTS support. Run Upgrade Status or drupal-check to resolve deprecated APIs (+6 pts).'
+              });
+            }
           }
         }
         if (!hasD12 && !hasModernPhp) {

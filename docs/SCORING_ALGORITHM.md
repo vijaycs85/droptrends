@@ -83,12 +83,11 @@ Assesses compatibility with current and future Drupal core versions.
 
 | Signal | Criteria | Points |
 | :--- | :--- | :--- |
-| **Drupal 11 Compatibility** | Explicitly declares Drupal `^11` support in releases or composer | **+10 pts** |
-| | No Drupal 11 release yet | 0 pts |
-| **Drupal 10 Compatibility** | Supports Drupal `^10` | **+6 pts** |
-| | Only supports Drupal 9 or legacy D8/D7 | 0 pts |
-| **PHP & Modern Standards** | Modern PHP 8.2+ compatibility mentioned or OOP architecture | **+2 pts** |
-| **Recipe / Modern Architecture** | Drupal Recipes compatibility or modern plugin architecture | **+2 pts** |
+| **Drupal 12 Compatibility** | Supports Drupal `^12` (18 pts if D12-only, 12 pts if paired with D11 LTS) | **+12 – 18 pts** |
+| | No Drupal 12 release yet | 0 pts |
+| **Drupal 11 Compatibility (LTS)** | Supports Drupal `^11` | **+6 pts** |
+| | Only supports Drupal 10 (EOL) or legacy D9/D8/D7 | 0 pts |
+| **PHP & Modern Standards** | Modern PHP 8.3+ / 8.5+ compatibility | **+2 pts** |
 
 ---
 
@@ -149,14 +148,16 @@ The algorithm automatically generates contextual insight tags:
 
 ### Positive Flags (Badges):
 - `🛡️ Security Covered`: Covered by the Drupal Security Advisory policy.
-- `🚀 D11 Ready`: Confirmed Drupal 11 compatibility.
+- `🚀 D12 Ready`: Confirmed Drupal 12 compatibility.
+- `🚀 D11 Ready`: Confirmed Drupal 11 LTS compatibility.
 - `⚡ Rapid Releases`: Stable or dev release within the last 30 days.
 - `📈 High Adoption`: Over 20k active installations.
 - `🧪 CI Green`: GitLab CI automated pipeline is passing.
 
 ### Warning Flags (Alerts):
 - `⚠️ No Security Coverage`: Not covered by Drupal security team (site builders must review manually).
-- `⚠️ Lacks Drupal 11 Support`: No D11-compatible release detected.
+- `⚠️ Lacks Drupal 12 Support`: No D12-compatible release detected.
+- `🚫 D10 Only (EOL)`: Drupal 10 is out of updates (End-of-Life November 2026).
 - `⚠️ Stale Releases`: Last release was over 1 year ago.
 - `⚠️ Single Maintainer`: Bus factor risk (only 1 committer).
 - `🚫 Unsupported / Deprecated`: Project is marked obsolete or unsupported.

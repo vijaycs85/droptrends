@@ -106,8 +106,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         coreText = 'D11 Ready';
         coreClass = 'dt-tag dt-tag-d11';
       } else if (rawData.supportsDrupal10) {
-        coreText = "D10 (EOL Nov '26)";
-        coreClass = 'dt-tag dt-tag-warn';
+        coreText = 'D10 (EOL)';
+        coreClass = 'dt-tag dt-tag-crit';
       }
 
       d11Tag.textContent = coreText;

@@ -12,6 +12,7 @@ describe('DropScore Engine Unit Tests', () => {
       isSecurityCovered: true,
       activeInstalls: 520202,
       lastReleaseDaysAgo: 10,
+      supportsDrupal12: true,
       supportsDrupal11: true,
       supportsDrupal10: true,
       modernPhpSupported: true,
@@ -241,15 +242,15 @@ describe('DropScore Engine Unit Tests', () => {
     };
 
     const result = evaluateDropScore(mockD11Module);
-    assert.strictEqual(result.pillars.modernity.score, 20);
+    assert.strictEqual(result.pillars.modernity.score, 8);
     assert.strictEqual(result.pillars.modernity.breakdown.modernPhp, 2);
-    assert.strictEqual(result.pillars.modernity.breakdown.drupal11, 12);
+    assert.strictEqual(result.pillars.modernity.breakdown.drupal11, 6);
     // Ensure no PHP 8.3 recommendation is raised when D11 is supported
     const hasPhpRecommendation = result.recommendations.some(r => r.topic === 'PHP 8.3+');
     assert.strictEqual(hasPhpRecommendation, false);
   });
 
-  it('flags Drupal 10-only modules with EOL warning badge and recommendation', () => {
+  it('flags Drupal 10-only modules with EOL critical badge and recommendation', () => {
     const mockD10Only = {
       machineName: 'd10_only_mod',
       title: 'Drupal 10 Only Module',
@@ -266,20 +267,21 @@ describe('DropScore Engine Unit Tests', () => {
     };
 
     const result = evaluateDropScore(mockD10Only);
-    // D10 gives 6 pts (out of 20)
-    assert.strictEqual(result.pillars.modernity.score, 6);
-    assert.strictEqual(result.pillars.modernity.breakdown.drupal10, 6);
+    // D10 is EOL and gives 0 pts in the D12 active era
+    assert.strictEqual(result.pillars.modernity.score, 0);
+    assert.strictEqual(result.pillars.modernity.breakdown.drupal10, 0);
     assert.strictEqual(result.pillars.modernity.breakdown.drupal11, 0);
+    assert.strictEqual(result.pillars.modernity.breakdown.supportsDrupal10, true);
 
-    // Verify warning flag for D10 reaching EOL in Nov 2026
-    const eolFlag = result.flags.find(f => f.text.includes('D10 Only (EOL Nov 2026)'));
-    assert.ok(eolFlag, 'Expected D10 Only (EOL Nov 2026) flag to be present');
-    assert.strictEqual(eolFlag.type, 'warning');
+    // Verify critical flag for D10 being EOL
+    const eolFlag = result.flags.find(f => f.text.includes('D10 Only (EOL)'));
+    assert.ok(eolFlag, 'Expected D10 Only (EOL) flag to be present');
+    assert.strictEqual(eolFlag.type, 'critical');
 
     // Verify recommendation for Drupal 10 EOL
     const eolRec = result.recommendations.find(r => r.topic === 'Drupal 10 EOL');
     assert.ok(eolRec, 'Expected Drupal 10 EOL recommendation to be present');
-    assert.ok(eolRec.action.includes('November 2026'));
+    assert.ok(eolRec.action.includes('out of updates'));
   });
 
   it('recognizes Drupal 12 forward-compatibility and awards top modernity priority', () => {
@@ -289,6 +291,7 @@ describe('DropScore Engine Unit Tests', () => {
       isSecurityCovered: true,
       activeInstalls: 12000,
       lastReleaseDaysAgo: 10,
+      supportsDrupal12: true,
       supportsDrupal12: true,
       supportsDrupal11: true,
       supportsDrupal10: true,
@@ -352,6 +355,7 @@ describe('DropScore Engine Unit Tests', () => {
       activeInstalls: 8000,
       lastReleaseDaysAgo: 15,
       supportsDrupal12: true,
+      supportsDrupal12: true,
       supportsDrupal11: true,
       supportsDrupal10: true,
       modernPhpSupported: false, // Omitted or false in raw DOM
@@ -369,29 +373,40 @@ describe('DropScore Engine Unit Tests', () => {
     assert.ok(result.pillars.modernity.breakdown.summaryText.includes('PHP 8.5+: 2/2'));
   });
 
-  it('awards full 20/20 modernity points to Drupal 11-only modules without penalizing for missing D10', () => {
-    const mockD11OnlyModule = {
-      machineName: 'd11_pure',
-      title: 'D11 Pure Module',
-      isSecurityCovered: true,
-      activeInstalls: 500,
-      lastReleaseDaysAgo: 10,
-      supportsDrupal12: false,
-      supportsDrupal11: true,
-      supportsDrupal10: false, // D11 only!
-      maintainersCount: 2,
-      sponsorsCount: 1,
-      gitlabPipelineStatus: 'passed',
-      hasAutomatedTests: true
-    };
+  it('awards full 20/20 modernity points to Drupal 11-only modules in D11 era without penalizing for missing D10', () => {
+    const { DropScoreEngine } = globalThis;
+    try {
+      DropScoreEngine.setCoreSchedule({
+        activeMajor: 11,
+        upcomingMajor: 12,
+        leavingSupportMajor: 10
+      });
 
-    const result = evaluateDropScore(mockD11OnlyModule);
-    assert.strictEqual(result.pillars.modernity.score, 20, 'D11-only modules must receive full 20/20 modernity score');
-    assert.strictEqual(result.pillars.modernity.breakdown.corePoints, 18);
-    assert.strictEqual(result.pillars.modernity.breakdown.modernPhp, 2);
-    // Ensure no recommendation is made to add D10 support
-    const hasD10Rec = result.recommendations.some(r => r.topic === 'Drupal 10');
-    assert.strictEqual(hasD10Rec, false, 'Must not recommend adding D10 to a D11-ready module');
+      const mockD11OnlyModule = {
+        machineName: 'd11_pure',
+        title: 'D11 Pure Module',
+        isSecurityCovered: true,
+        activeInstalls: 500,
+        lastReleaseDaysAgo: 10,
+        supportsDrupal12: false,
+        supportsDrupal11: true,
+        supportsDrupal10: false, // D11 only!
+        maintainersCount: 2,
+        sponsorsCount: 1,
+        gitlabPipelineStatus: 'passed',
+        hasAutomatedTests: true
+      };
+
+      const result = evaluateDropScore(mockD11OnlyModule);
+      assert.strictEqual(result.pillars.modernity.score, 20, 'D11-only modules must receive full 20/20 modernity score in D11 era');
+      assert.strictEqual(result.pillars.modernity.breakdown.corePoints, 18);
+      assert.strictEqual(result.pillars.modernity.breakdown.modernPhp, 2);
+      // Ensure no recommendation is made to add D10 support
+      const hasD10Rec = result.recommendations.some(r => r.topic === 'Drupal 10');
+      assert.strictEqual(hasD10Rec, false, 'Must not recommend adding D10 to a D11-ready module');
+    } finally {
+      DropScoreEngine.resetCoreSchedule();
+    }
   });
 
   it('awards full 20/20 modernity points to Drupal 12-only modules in D12 era without requiring D11', () => {
