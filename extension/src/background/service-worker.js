@@ -107,13 +107,16 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === 'DROPTRENDS_FETCH_PROJECT_NODE') {
     (async () => {
       try {
-        const { machineName } = message;
+        const { machineName, origin } = message;
         if (!machineName) {
           sendResponse({ node: null });
           return;
         }
 
-        const url = `https://www.drupal.org/api-d7/node.json?field_project_machine_name=${encodeURIComponent(machineName)}`;
+        const baseOrigin = (typeof origin === 'string' && /^https:\/\/([a-z0-9-]+\.)?drupal\.org$/i.test(origin))
+          ? origin
+          : 'https://www.drupal.org';
+        const url = `${baseOrigin}/api-d7/node.json?field_project_machine_name=${encodeURIComponent(machineName)}`;
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 3500);
 

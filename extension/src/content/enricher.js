@@ -144,7 +144,10 @@ class DropTrendsEnricher {
   static async fetchDrupalProjectNode(machineName) {
     if (!machineName) return null;
 
-    const apiUrl = `https://www.drupal.org/api-d7/node.json?field_project_machine_name=${encodeURIComponent(machineName)}`;
+    const origin = (typeof window !== 'undefined' && window.location?.origin && window.location.hostname?.endsWith('drupal.org'))
+      ? window.location.origin
+      : 'https://www.drupal.org';
+    const apiUrl = `${origin}/api-d7/node.json?field_project_machine_name=${encodeURIComponent(machineName)}`;
 
     // 1. Direct fetch (same-origin when executed on Drupal.org)
     try {
@@ -168,7 +171,7 @@ class DropTrendsEnricher {
       try {
         const resp = await new Promise((resolve) => {
           chrome.runtime.sendMessage(
-            { type: 'DROPTRENDS_FETCH_PROJECT_NODE', machineName },
+            { type: 'DROPTRENDS_FETCH_PROJECT_NODE', machineName, origin },
             (response) => resolve(response)
           );
         });

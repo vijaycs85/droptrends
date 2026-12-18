@@ -45,6 +45,7 @@
     {
       "matches": [
         "*://www.drupal.org/project/*",
+        "*://classic.drupal.org/project/*",
         "*://drupal.org/project/*"
       ],
       "js": [
