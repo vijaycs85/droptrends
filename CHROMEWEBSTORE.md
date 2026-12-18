@@ -1,6 +1,6 @@
 # Chrome Web Store Listing — DropTrends
 
-> Last Updated: 2026-12-14
+> Last Updated: 2026-12-18
 
 ---
 
@@ -143,6 +143,10 @@ English
 ---
 
 ## 7. Version History
+
+### Version 1.3.0 (2026-12-18)
+- feat: support classic.drupal.org alongside www.drupal.org
+- Updated package script
 
 ### Version 1.2.0 (2026-12-14)
 - feat: switch core schedule to Drupal 12 active and mark Drupal 10 EOL
